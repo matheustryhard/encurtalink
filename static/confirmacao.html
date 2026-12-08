@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Confirmação - Minecraft World</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Courier New", monospace;
+        }
+
+        body {
+            min-height: 100vh;
+            color: white;
+
+            background-image:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.25),
+                    rgba(0, 0, 0, 0.35)
+                ),
+                url("/static/assets/minezada.png");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(35, 75, 30, 0.90);
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 5px solid #29451f;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #a9ff65;
+            text-shadow: 3px 3px #203c18;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .confirmacao {
+            background: rgba(65, 43, 25, 0.96);
+            border: 5px solid #302014;
+            box-shadow: 10px 10px rgba(0, 0, 0, 0.6);
+            border-radius: 8px;
+            padding: 45px 35px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .icone {
+            font-size: 85px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #a9ff65;
+            font-size: 27px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px #29451f;
+        }
+
+        p {
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .mensagem {
+            color: #a9ff65;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 20px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #397cba;
+            color: white;
+            border: 4px solid #205481;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px #173e60;
+        }
+
+        button:hover {
+            background: #559cdb;
+        }
+
+        footer {
+            background: rgba(35, 75, 30, 0.90);
+            text-align: center;
+            padding: 20px;
+            border-top: 5px solid #29451f;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                justify-content: center;
+            }
+
+            .confirmacao {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            body {
+                background-attachment: scroll;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">MINECRAFT WORLD</div>
+    </header>
+
+    <main>
+
+        <div class="confirmacao">
+
+            <div class="icone" id="icone">⏳</div>
+
+            <h1 id="titulo">CONFIRMANDO INSCRIÇÃO...</h1>
+
+            <p id="descricao">
+                Estamos verificando sua missão no mundo Minecraft.
+            </p>
+
+            <div class="mensagem" id="mensagem">
+                Aguarde um instante...
+            </div>
+
+            <button onclick="voltarInicio()">
+                VOLTAR AO INÍCIO
+            </button>
+
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 Minecraft World - Todos os direitos reservados.
+    </footer>
+
+    <script>
+
+        const icone = document.getElementById("icone");
+        const titulo = document.getElementById("titulo");
+        const descricao = document.getElementById("descricao");
+        const mensagem = document.getElementById("mensagem");
+
+        async function confirmarInscricao() {
+
+            // Recupera o token da URL:
+            // /confirmar/TOKEN
+
+            const partes = window.location.pathname
+                .split("/")
+                .filter(Boolean);
+
+            const token = partes[partes.length - 1];
+
+            if (!token || token === "confirmar") {
+                mostrarErro("Link de confirmação inválido.");
+                return;
+            }
+
+            try {
+
+                const resposta = await fetch("/api/leads/confirmar", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        token: token
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.detail || "Não foi possível confirmar."
+                    );
+                }
+
+                icone.textContent = "🎉";
+
+                titulo.textContent = "MISSÃO CONCLUÍDA!";
+
+                descricao.textContent =
+                    "Parabéns, aventureiro! Sua inscrição foi confirmada com sucesso.";
+
+                mensagem.textContent =
+                    dados.mensagem;
+
+            } catch (erro) {
+
+                mostrarErro(erro.message);
+
+            }
+        }
+
+        function mostrarErro(erro) {
+
+            icone.textContent = "❌";
+
+            titulo.textContent = "OPS! ALGO DEU ERRADO.";
+
+            descricao.textContent =
+                "Não conseguimos concluir sua confirmação.";
+
+            mensagem.textContent = erro;
+
+        }
+
+        function voltarInicio() {
+            window.location.href = "/";
+        }
+
+        // Executa a confirmação assim que a página abre
+        confirmarInscricao();
+
+    </script>
+
+</body>
+</html>

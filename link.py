@@ -14,4 +14,8 @@ class Link:
     @property
     def url_encurtada(self):
         return f"minilink/{self.__codigo}"
+    
+    @property
+    def url_encurtada(self):
+        return f"http://localhost:8080/{self.codigo}"
 

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft World</title>
+  <style>
+    /* CONFIGURAÇÕES GERAIS */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Courier New", monospace;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      /* ADICIONADO */
+      flex-direction: column;
+      /* ADICIONADO */
+      color: white;
+      /* IMAGEM DE FUNDO */
+      background-image: linear-gradient(rgba(0, 0, 0, 0.15),
+          rgba(0, 0, 0, 0.25)), url("/static/assets/minezada.png");;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* MENU */
+    header {
+      background: rgba(35, 75, 30, 0.90);
+      padding: 22px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 5px solid #29451f;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #a9ff65;
+      text-shadow: 3px 3px #203c18;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 25px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: #a9ff65;
+    }
+
+    /* TELAS */
+    .tela {
+      display: none;
+      flex: 1;
+      /* ADICIONADO: empurra o footer para o fim */
+      padding: 40px 20px;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+
+    .tela.ativa {
+      display: flex;
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+    }
+
+    .content {
+      flex: 1;
+    }
+
+    .content h1 {
+      font-size: 42px;
+      margin-bottom: 20px;
+      color: white;
+      text-shadow: 4px 4px #315c28;
+    }
+
+    .content h1 span {
+      color: #c7ff80;
+    }
+
+    .content p {
+      font-size: 18px;
+      line-height: 1.7;
+      color: white;
+      font-weight: bold;
+      text-shadow: 2px 2px #000;
+    }
+
+    /* FORMULÁRIO */
+    .form-box {
+      background: rgba(65, 43, 25, 0.96);
+      border: 5px solid #302014;
+      box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.6);
+      padding: 35px;
+      width: 360px;
+      border-radius: 5px;
+    }
+
+    .form-box h2 {
+      text-align: center;
+      color: #a9ff65;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px #203c18;
+    }
+
+    .form-box p {
+      text-align: center;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 18px;
+      border: 4px solid #49301d;
+      background: #eeeeee;
+      color: #222;
+      font-weight: bold;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #79d34b;
+    }
+
+    /* BOTÕES */
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #59b52e;
+      color: white;
+      border: 4px solid #34751c;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px #285918;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #75d346;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px #285918;
+    }
+
+    /* TELA DE CONFIRMAÇÃO */
+    .confirmacao {
+      background: rgba(65, 43, 25, 0.96);
+      border: 5px solid #302014;
+      box-shadow: 10px 10px rgba(0, 0, 0, 0.6);
+      padding: 45px 35px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .confirmacao .icone {
+      font-size: 85px;
+      margin-bottom: 20px;
+    }
+
+    .confirmacao h1 {
+      color: #a9ff65;
+      margin-bottom: 20px;
+      text-shadow: 3px 3px #29451f;
+    }
+
+    .confirmacao p {
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .email-confirmado {
+      color: #a9ff65;
+      font-weight: bold;
+      font-size: 16px;
+      word-break: break-word;
+      margin-bottom: 25px;
+    }
+
+    /* BOTÃO VOLTAR */
+    .botao-voltar {
+      background: #397cba;
+      border-color: #205481;
+      box-shadow: 0 5px #173e60;
+    }
+
+    .botao-voltar:hover {
+      background: #559cdb;
+    }
+
+    /* RODAPÉ */
+    footer {
+      background: rgba(35, 75, 30, 0.90);
+      text-align: center;
+      padding: 20px;
+      border-top: 5px solid #29451f;
+      color: white;
+    }
+
+    /* RESPONSIVIDADE */
+    @media (max-width: 800px) {
+      header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      nav a {
+        margin: 0 8px;
+        font-size: 13px;
+      }
+
+      .container {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .content h1 {
+        font-size: 32px;
+      }
+
+      .form-box {
+        width: 100%;
+        max-width: 360px;
+      }
+
+      .confirmacao {
+        padding: 30px 20px;
+      }
+
+      .tela {
+        padding: 35px 15px;
+      }
+
+      body {
+        background-attachment: scroll;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU -->
+  <header>
+    <div class="logo">MINECRAFT WORLD</div>
+    <nav>
+      <a href="#" onclick="voltarInicio(); return false;">INÍCIO</a>
+      <a href="#cadastro" onclick="voltarInicio(); return false;">CADASTRO</a>
+    </nav>
+  </header>
+
+  <!-- TELA 1: CADASTRO -->
+  <section class="tela ativa" id="tela-inicial">
+    <div class="container">
+      <div class="content">
+        <h1>ENTRE NO MUNDO DAS <span>AVENTURAS!</span></h1>
+        <p>
+          Prepare sua picareta, explore novos mundos e fique por dentro de todas as novidades! Cadastre seu e-mail e
+          receba conteúdos exclusivos diretamente na sua caixa de entrada.
+        </p>
+      </div>
+
+      <div class="form-box" id="cadastro">
+        <h2>RECEBA NOVIDADES!</h2>
+        <p>Digite seu e-mail para entrar nessa aventura!</p>
+        <form id="formulario">
+          <input type="email" id="email" placeholder="Digite seu e-mail" required>
+          <button type="submit">CADASTRAR</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 2: CONFIRMAÇÃO -->
+  <section class="tela" id="tela-confirmacao">
+    <div class="confirmacao">
+      <div class="icone">🎉</div>
+      <h1>CADASTRO REALIZADO!</h1>
+      <p>Parabéns, aventureiro! Seu cadastro foi realizado com sucesso.</p>
+      <p>E-mail cadastrado:</p>
+      <div class="email-confirmado" id="email-exibido"></div>
+      <p>Prepare sua picareta e fique preparado para novas aventuras!</p>
+      <button class="botao-voltar" onclick="voltarInicio()">VOLTAR AO INÍCIO</button>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer>
+    © 2026 Minecraft World - Todos os direitos reservados.
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+
+
+    const formulario = document.getElementById("formulario");
+    const telaInicial = document.getElementById("tela-inicial");
+    const telaConfirmacao = document.getElementById("tela-confirmacao");
+    const emailExibido = document.getElementById("email-exibido");
+
+    formulario.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const botao = formulario.querySelector("button");
+
+      botao.disabled = true;
+      botao.textContent = "ENVIANDO...";
+
+      try {
+        const resposta = await fetch("/api/leads", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email: email })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.detail || "Não foi possível enviar o e-mail.");
+        }
+
+        // Mostra a tela de aviso de envio
+        emailExibido.textContent = email;
+
+        telaInicial.classList.remove("ativa");
+        telaConfirmacao.classList.add("ativa");
+
+        // Atualiza o texto da tela
+        telaConfirmacao.querySelector("h1").textContent =
+          "VERIFIQUE SEU E-MAIL!";
+
+        telaConfirmacao.querySelectorAll("p")[0].textContent =
+          "Sua inscrição está quase completa, aventureiro!";
+
+        telaConfirmacao.querySelectorAll("p")[1].textContent =
+          "Enviamos um link de confirmação para:";
+
+        telaConfirmacao.querySelectorAll("p")[2].textContent =
+          "Acesse sua caixa de entrada e clique no link para concluir sua inscrição.";
+
+        window.scrollTo(0, 0);
+        formulario.reset();
+
+      } catch (erro) {
+        alert("Erro: " + erro.message);
+
+      } finally {
+        botao.disabled = false;
+        botao.textContent = "CADASTRAR";
+      }
+    });
+
+    function voltarInicio() {
+      telaConfirmacao.classList.remove("ativa");
+      telaInicial.classList.add("ativa");
+      window.scrollTo(0, 0);
+    }
+
+
+  </script>
+
+</body>
+
+</html>
